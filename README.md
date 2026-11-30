@@ -1,6 +1,5 @@
 # Day-ahead PV power forecasting with Mamba
 
-*Short technical report — one of 17 models (7 machine-learning, 10 deep-learning) evaluated in the same benchmark.*
 
 ## Abstract
 
@@ -66,35 +65,9 @@ Compared with F0, adding the sun position (F1) gives a deterioration of 0.06 per
 
 Restricting the model to daylight hours (16-hour variant) changes the test nRMSE by +0.40 pp, so the full-day sequence is preferable for this model. Training on measured irradiance gives a much lower validation error (3.32 %) but a higher test error (10.70 %, +2.68 pp versus the 24-hour variant). The model learns the relation between *measured* irradiance and power, and does not learn to correct the errors of the irradiance forecast that it receives at test time. Training on forecast inputs is therefore the better choice for day-ahead use.
 
-### 4.4 Comparison with the other models
-
-For every model, the scenario with the lowest validation nRMSE is taken (24-hour variant), so the comparison does not use test information. Models are sorted by test nRMSE.
-
-| Rank | Model | Type | Scenario | Test nRMSE | Test R² | 2026 nRMSE | 2026 rank | Grid-search time |
-|---|---|---|---|---|---|---|---|---|
-| 1 | Ridge Regression | ML | F0 | 7.93 | 0.858 | 6.28 | 12 | 109 s |
-| 2 | Lasso | ML | F0 | 7.93 | 0.858 | 6.48 | 14 | 29 min |
-| 3 | LightGBM | ML | F3 | 7.94 | 0.858 | 5.66 | 3 | 3 min |
-| 4 | Random Forest | ML | F3 | 7.96 | 0.857 | 5.91 | 7 | 26 s |
-| 5 | GRU | DL | F3 | 8.00 | 0.855 | 5.62 | 2 | 24 min |
-| 6 | XGBoost | ML | F3 | 8.01 | 0.855 | 5.75 | 5 | 15 min |
-| **7** | **Mamba** | DL | F3 | **8.02** | 0.855 | **5.60** | 1 | 2.2 h |
-| 8 | Linear Regression | ML | F0 | 8.03 | 0.855 | 6.62 | 16 | 4 s |
-| 9 | PatchTST | DL | F0 | 8.14 | 0.850 | 5.75 | 6 | 87 min |
-| 10 | minLSTM | DL | F2 | 8.15 | 0.850 | 5.68 | 4 | 58 min |
-| 11 | LSTM | DL | F3 | 8.18 | 0.849 | 6.09 | 10 | 32 min |
-| 12 | Support Vector Regression (SVR) | ML | F0 | 8.20 | 0.848 | 6.61 | 15 | 10 s |
-| 13 | Transformer | DL | F3 | 8.23 | 0.847 | 6.39 | 13 | 64 min |
-| 14 | minGRU | DL | F3 | 8.32 | 0.844 | 6.00 | 9 | 37 min |
-| 15 | Temporal CNN | DL | F3 | 8.34 | 0.843 | 6.19 | 11 | 55 min |
-| 16 | Autoformer | DL | F3 | 8.35 | 0.843 | 6.00 | 8 | 96 min |
-| 17 | TimesNet | DL | F3 | 8.51 | 0.837 | 6.76 | 17 | 2.7 h |
-
-All 17 models lie within 0.58 pp of each other on the test set. The mean test nRMSE is 8.00 % for the machine-learning models and 8.22 % for the deep-learning models. Mamba is 0.09 pp behind the best model (Ridge Regression, 7.93 %). Its position changes strongly between the test set (rank 7) and the 2026 test (rank 1), so the ranking depends on the test period. Note that the 2026 test covers only 35 winter days with low production, which most likely explains why its nRMSE is lower than that of the test set; it is a check of generalisation to a new period rather than a full-year evaluation.
 
 ## 5. Conclusions
 
-- With the scenario selected on validation (F3), Mamba reaches a test nRMSE of 8.02 % (R² = 0.855) and 5.60 % on the 2026 test, rank 7/17 and 1/17 respectively.
 - The input scenario matters (0.43 pp between the best and the worst scenario); F0 gives the lowest test error.
 - Training on measured instead of forecast irradiance increases the day-ahead error, so the model should be trained on forecast inputs.
 - Modelling only daylight hours slightly increases the error.
